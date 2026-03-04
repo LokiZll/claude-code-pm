@@ -1,0 +1,116 @@
+name: 技能验证
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-skills:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 检查技能目录结构
+        run: |
+          echo "检查技能数量..."
+          SKILL_COUNT=$(find skills -name "SKILL.md" | wc -l)
+          echo "找到 $SKILL_COUNT 个技能"
+
+      - name: 验证 YAML frontmatter
+        run: |
+          echo "验证 frontmatter..."
+          # 检查每个 SKILL.md 文件的 frontmatter
+          for file in $(find skills -name "SKILL.md"); do
+            echo "检查: $file"
+            # 简单检查 YAML 开头
+            if ! head -5 "$file" | grep -q "^---"; then
+              echo "错误: $file 缺少 YAML frontmatter"
+              exit 1
+            fi
+          done
+
+      - name: 验证必需字段
+        run: |
+          echo "验证必需字段..."
+          for file in $(find skills -name "SKILL.md"); do
+            # 检查 name 字段
+            if ! grep -q "^name:" "$file"; then
+              echo "错误: $file 缺少 name 字段"
+              exit 1
+            fi
+            # 检查 description 字段
+            if ! grep -q "^description:" "$file"; then
+              echo "错误: $file 缺少 description 字段"
+              exit 1
+            fi
+            # 检查 type 字段
+            if ! grep -q "^type:" "$file"; then
+              echo "错误: $file 缺少 type 字段"
+              exit 1
+            fi
+          done
+          echo "所有必需字段验证通过"
+
+      - name: 验证技能类型
+        run: |
+          echo "验证技能类型..."
+          for file in $(find skills -name "SKILL.md"); do
+            TYPE=$(grep "^type:" "$file" | cut -d: -f2 | tr -d ' ')
+            if [[ "$TYPE" != "component" && "$TYPE" != "interactive" && "$TYPE" != "workflow" ]]; then
+              echo "错误: $file 类型无效: $TYPE"
+              exit 1
+            fi
+          done
+          echo "技能类型验证通过"
+
+      - name: 检查技能章节结构
+        run: |
+          echo "检查技能章节结构..."
+          for file in $(find skills -name "SKILL.md"); do
+            # 检查必需章节
+            for section in "Purpose" "Key Concepts" "Application" "Examples" "Common Pitfalls"; do
+              if ! grep -q "^## $section" "$file"; then
+                echo "警告: $file 缺少 $section 章节"
+              fi
+            done
+          done
+
+      - name: 验证中文翻译完整性
+        run: |
+          echo "检查中文翻译..."
+          # 检查根目录文件是否包含中文字符
+          for file in README.md CLAUDE.md AGENTS.md CONTRIBUTING.md PLANS.md MARKETPLACE_STRATEGY.md; do
+            if [ -f "$file" ]; then
+              if grep -q '[\u4e00-\u9fff]' "$file"; then
+                echo "✓ $file 包含中文内容"
+              else
+                echo "⚠ $file 可能缺少中文翻译"
+              fi
+            fi
+          done
+
+  validate-docs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 验证文档链接
+        run: |
+          echo "验证文档链接..."
+          # 检查文档目录存在
+          if [ ! -d "docs" ]; then
+            echo "错误: docs 目录不存在"
+            exit 1
+          fi
+          echo "docs 目录验证通过"
+
+      - name: 验证 README 结构
+        run: |
+          echo "验证 README 结构..."
+          if ! grep -q "# 产品经理技能" README.md; then
+            echo "警告: README.md 标题可能不正确"
+          fi

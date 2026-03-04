@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la /Users/loki/code/github/claude-code-pm/*.md 2>/dev/null | head -20)",
+      "Bash(ls -la /Users/loki/code/github/claude-code-pm/docs/*.md 2>/dev/null)",
+      "Bash(ls -la /Users/loki/code/github/claude-code-pm/skills/*/SKILL.md)",
+      "Bash(ls -la /Users/loki/code/github/claude-code-pm/skills/*/examples/)",
+      "Bash(cp -r /Users/loki/code/github/Product-Manager-Skills/scripts /Users/loki/code/github/claude-code-pm/)",
+      "Bash(chmod +x /Users/loki/code/github/claude-code-pm/scripts/validation/*.py)",
+      "Bash(python3 scripts/validation/check-skill-metadata.py)",
+      "Bash(python3 scripts/validation/link-checker.py)",
+      "Bash(python3 scripts/validation/translation-checker.py)",
+      "Bash(git add -A && git status)",
+      "Bash(git status -uall)",
+      "Bash(git config --list | head -20)",
+      "Bash(git add . && git status)",
+      "Bash(git reset HEAD && git add -A && git status)",
+      "Bash(git add -A -f && git status)"
+    ]
+  }
+}
